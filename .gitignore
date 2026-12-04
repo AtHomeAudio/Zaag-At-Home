@@ -1,0 +1,16 @@
+# build output (regenerate with cmake)
+build/
+out/
+.vs/
+*.log
+
+# reference material that isn't ours to redistribute
+ref video/
+
+# python / editor clutter
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
