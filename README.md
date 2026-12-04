@@ -1,6 +1,8 @@
 # Zaag At Home
 
-A free, home-made mono zaag kick synth (VST3 + Standalone), built with JUCE.
+A free, home-made mono zaag kick synth (VST3 + Standalone), built with JUCE. From **At Home Audio**.
+
+Free and open source under the GNU AGPLv3 (see [License](#license)). Made by At Home Audio, with the code written by Claude, an AI. See [Credits](#credits).
 
 ## Build
 
@@ -88,3 +90,21 @@ The pack is generated from `presets/base/Kneecapped V2 F.zaag` by `python tools/
 - **FX intensity** scales all of the effects
 
 These settings are shared by every instance and saved in `%APPDATA%\ZaagAtHome\ZaagAtHome.settings`.
+
+## Credits
+
+- **At Home Audio**: the idea, feature design and direction, sound design (including the Kneecapped V2 pack), and testing in a real DAW.
+- **Code**: written by Claude (Anthropic's AI assistant), directed and tested by At Home Audio. The full source is here, along with the test tool (`tools/RenderTest.cpp`) that checks the audio, presets and UI.
+- Built with [JUCE](https://juce.com). VST is a registered trademark of Steinberg Media Technologies GmbH.
+
+## License
+
+Copyright (C) 2026 At Home Audio
+
+Zaag At Home is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+The full licence text is in [LICENSE](LICENSE). In short: you can use, change and share it, but anything you release that's built on it has to be open source under the same licence.
+
+Third-party code: [JUCE](https://github.com/juce-framework/JUCE) (AGPLv3) and the Steinberg VST3 SDK (MIT, included with JUCE).
