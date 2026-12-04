@@ -1,6 +1,7 @@
 # build output (regenerate with cmake)
 build/
 out/
+dist/
 .vs/
 *.log
 

@@ -302,7 +302,8 @@ void EqEditor::paint (juce::Graphics& g)
             g.setGradientFill (fg);
             g.fillPath (fill);
 
-            for (auto [w, a] : { std::pair<float, float> { 12.0f, 0.06f }, { 7.0f, 0.12f }, { 4.0f, 0.22f } })
+            static constexpr std::pair<float, float> glowPasses[] = { { 12.0f, 0.06f }, { 7.0f, 0.12f }, { 4.0f, 0.22f } }; // width, opacity
+            for (auto [w, a] : glowPasses)
             {
                 auto gg = grad;
                 gg.multiplyOpacity (jmin (1.0f, a * boost));

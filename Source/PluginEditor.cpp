@@ -793,6 +793,8 @@ void ZaagEditor::showPresetMenu()
     m.addSeparator();
     m.addItem (1002, "Save current sound as Init");
     m.addItem (1003, "Reset Init to factory", proc.hasCustomInit());
+    m.addSeparator();
+    m.addItem (-2, "Zaag At Home v" JucePlugin_VersionString " - At Home Audio", false);
 
     juce::Component::SafePointer<ZaagEditor> safe (this);
     m.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&presetBtn), [safe, files] (int r)

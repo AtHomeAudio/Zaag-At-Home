@@ -1,0 +1,117 @@
+# Builds Zaag At Home on Windows, macOS and Linux.
+# - every push / pull request: builds and keeps the downloads as workflow artifacts (Actions tab)
+# - pushing a tag like v1.0.0: also creates a DRAFT GitHub release with the three downloads and the
+#   CHANGELOG section for that version. Check it on the Releases page, then press Publish.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            configure: ""
+          - name: macOS
+            os: macos-latest
+            configure: -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          - name: Linux
+            os: ubuntu-24.04
+            configure: -DCMAKE_BUILD_TYPE=Release
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev ladspa-sdk libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
+            libglu1-mesa-dev mesa-common-dev libegl-dev
+
+      - name: Configure (downloads JUCE 9.0.1)
+        shell: bash
+        run: cmake -S . -B build -DZAAG_BUILD_TESTS=OFF ${{ matrix.configure }}
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Package
+        shell: bash
+        run: python tools/package.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZaagAtHome-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the tag matches the version in CMakeLists.txt
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -Eq "project\(ZAAG_AT_HOME VERSION ${version//./\\.}\)" CMakeLists.txt \
+            || { echo "Tag $GITHUB_REF_NAME doesn't match the project VERSION in CMakeLists.txt"; exit 1; }
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            echo "Download the file for your system below. **INSTALL.txt** inside says where everything goes."
+            echo "macOS builds aren't notarized by Apple, so read INSTALL.txt for the one-time Terminal step."
+            echo
+            awk -v v="$version" '/^## /{ p = (index($0, "## " v) == 1); next } p' CHANGELOG.md
+            echo
+            echo "**SHA-256**"
+            echo '```'
+            (cd dist && sha256sum *)
+            echo '```'
+          } > notes.md
+          grep -q "###" notes.md || { echo "No CHANGELOG.md section for $version"; exit 1; }
+          cat notes.md
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --draft \
+            --title "Zaag At Home ${GITHUB_REF_NAME#v}" --notes-file notes.md

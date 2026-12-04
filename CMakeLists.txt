@@ -1,12 +1,27 @@
 cmake_minimum_required(VERSION 3.22)
-project(ZAAG_AT_HOME VERSION 0.1.0)
+
+# Release version: also bump CHANGELOG.md, and tag the release commit as v<version>
+project(ZAAG_AT_HOME VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Point this at your JUCE checkout if it lives somewhere else
-set(JUCE_DIR "C:/JUCE" CACHE PATH "Path to JUCE")
-add_subdirectory(${JUCE_DIR} ${CMAKE_BINARY_DIR}/JUCE)
+# Windows: link the C++ runtime statically, so users don't need the Visual C++ redistributable
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+# JUCE: uses a local copy at JUCE_DIR if there is one, otherwise downloads JUCE 9.0.1
+set(JUCE_DIR "C:/JUCE" CACHE PATH "Path to a JUCE 9 checkout (downloaded automatically if not found)")
+if(EXISTS "${JUCE_DIR}/CMakeLists.txt")
+    add_subdirectory(${JUCE_DIR} ${CMAKE_BINARY_DIR}/JUCE)
+else()
+    message(STATUS "JUCE not found at ${JUCE_DIR}: downloading JUCE 9.0.1")
+    include(FetchContent)
+    FetchContent_Declare(JUCE
+        GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
+        GIT_TAG 9.0.1
+        GIT_SHALLOW TRUE)
+    FetchContent_MakeAvailable(JUCE)
+endif()
 
 juce_add_plugin(ZaagAtHome
     COMPANY_NAME "At Home Audio"
@@ -18,8 +33,9 @@ juce_add_plugin(ZaagAtHome
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
-    FORMATS VST3 Standalone
+    FORMATS VST3 AU Standalone   # AU is only built on macOS
     VST3_CATEGORIES Instrument Synth
+    AU_MAIN_TYPE kAudioUnitType_MusicDevice
     PRODUCT_NAME "Zaag At Home")
 
 target_sources(ZaagAtHome PRIVATE

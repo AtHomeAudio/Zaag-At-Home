@@ -1,23 +1,50 @@
 # Zaag At Home
 
-A free, home-grown mono zaag kick synth (VST3 + Standalone), built with JUCE. From **At Home Audio**.
+A free, home-grown mono zaag kick synth, built with JUCE. VST3 and Standalone on Windows, macOS and Linux, plus AU on macOS. From **At Home Audio**.
 
 Free and open source under the GNU AGPLv3 (see [License](#license)). Made by At Home Audio, with the code written by Claude, an AI. See [Credits](#credits).
 
-## Build
+## Download and install
 
-Needs Visual Studio 2026 Build Tools and JUCE at `C:\JUCE` (change `JUCE_DIR` in `CMakeLists.txt` if it lives elsewhere).
+Get the latest version from the [Releases page](https://github.com/AtHomeAudio/Zaag-At-Home/releases). Pick the file for your system; **INSTALL.txt** inside has the details.
+
+- **Windows:** copy `VST3\Zaag At Home.vst3` into `C:\Program Files\Common Files\VST3`, then rescan in your DAW. `Standalone\Zaag At Home.exe` runs without installing.
+- **macOS** (Apple Silicon + Intel, macOS 11+): copy the VST3 to `~/Library/Audio/Plug-Ins/VST3` and the AU to `~/Library/Audio/Plug-Ins/Components`. The builds aren't notarized by Apple, so you need to run the one-time `xattr` command from INSTALL.txt, or macOS will call the plugin "damaged".
+- **Linux:** copy the VST3 to `~/.vst3`.
+
+Using it in your DAW: play **F = MIDI note 53** (F2 in Ableton, F4 in FL Studio) for the F presets. The [Kneecapped V2 pack](#kneecapped-v2-pack) has every key.
+
+## Build from source
+
+You need CMake 3.22+ and a C++20 compiler: Visual Studio 2022+ on Windows, Xcode on macOS, GCC or Clang on Linux. If JUCE isn't at `C:\JUCE`, CMake downloads JUCE 9.0.1 for you (or pass `-DJUCE_DIR=/path/to/JUCE`).
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 18 2026" -A x64
+cmake -S . -B build
 cmake --build build --config Release
 ```
 
-Outputs:
-- `build\ZaagAtHome_artefacts\Release\VST3\Zaag At Home.vst3`: copy this folder to `C:\Program Files\Common Files\VST3` (admin) and rescan in your DAW
-- `build\ZaagAtHome_artefacts\Release\Standalone\Zaag At Home.exe`
+- **macOS:** add `-G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"` to the first line for a build that runs on both Apple Silicon and Intel.
+- **Linux:** add `-DCMAKE_BUILD_TYPE=Release`, and install the packages listed in `.github/workflows/build.yml` first.
 
-`build\Release\ZaagRender.exe <dir>` renders every factory preset to WAV and screenshots the UI (`<dir> themes`: every theme, `<dir> random`: randomizer renders, `x state`: state / wavetable / key-tracking checks, `<dir> live`: runs the editor with kicks playing, `<dir> pack`: renders the built-in pack, `<dir> preset <file or folder> [note]`: renders .zaag files). It's a test tool and you don't need it to use the plugin.
+Built files land in `build/ZaagAtHome_artefacts/Release/` (VST3, AU, Standalone). `python tools/package.py` turns them into the same zip that goes on the Releases page, in `dist/`.
+
+`build\Release\ZaagRender.exe <dir>` is the offline test tool. It renders every factory preset to WAV and screenshots the UI. Other modes:
+- `<dir> themes`: every theme
+- `<dir> random`: randomizer renders
+- `x state`: state, wavetable and key-tracking checks
+- `<dir> live`: runs the editor with kicks playing
+- `<dir> pack`: renders the built-in pack
+- `<dir> preset <file or folder> [note]`: renders .zaag files
+
+Turn it off with `-DZAAG_BUILD_TESTS=OFF`.
+
+## Making a release
+
+1. Bump `VERSION` in `CMakeLists.txt` and add a section for it to `CHANGELOG.md`.
+2. Commit, then tag and push: `git tag v1.2.3` and `git push origin main v1.2.3`.
+3. GitHub Actions builds Windows, macOS and Linux and creates a **draft** release with the three downloads, using the CHANGELOG section as release notes. Check it on the Releases page, then publish.
+
+Every push to `main` also runs the build. The downloads for that run are under the Actions tab, which is handy for testing before tagging.
 
 ## Signal flow
 
