@@ -30,7 +30,9 @@ jobs:
             os: windows-latest
             configure: ""
           - name: macOS
-            os: macos-latest
+            # Intel runner: the Apple Silicon (macos-latest) queue kept timing out. Still builds a
+            # universal binary (arm64 + x86_64).
+            os: macos-15-intel
             configure: -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
           - name: Linux
             os: ubuntu-24.04
