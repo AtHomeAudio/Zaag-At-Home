@@ -1,6 +1,6 @@
 # Zaag At Home
 
-A free, home-made mono zaag kick synth (VST3 + Standalone), built with JUCE. From **At Home Audio**.
+A free, home-grown mono zaag kick synth (VST3 + Standalone), built with JUCE. From **At Home Audio**.
 
 Free and open source under the GNU AGPLv3 (see [License](#license)). Made by At Home Audio, with the code written by Claude, an AI. See [Credits](#credits).
 
